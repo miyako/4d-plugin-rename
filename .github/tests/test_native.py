@@ -414,7 +414,7 @@ class NativeConfigurationTests(unittest.TestCase):
         for output in ("tag", "version"):
             self.assertIn(f"{output}: ${{{{ steps.set.outputs.{output} }}}}", WORKFLOW)
         self.assertIn("needs: version", WORKFLOW)
-        self.assertIn("needs: [version, build-windows]", WORKFLOW)
+        self.assertIn("needs: [version, build-windows, sign-windows, verify-signed-windows]", WORKFLOW)
         self.assertNotIn("softprops/", WORKFLOW)
         self.assertNotIn("body:", WORKFLOW)
         self.assertLess(WORKFLOW.index("--verify-bundle"), WORKFLOW.index("- name: codesign"))
@@ -443,9 +443,9 @@ class NativeConfigurationTests(unittest.TestCase):
         self.assertIn("/p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 "
                       "/p:WindowsTargetPlatformVersion=10.0 /m", step("build x64"))
         self.assertIn("uses: microsoft/setup-msbuild@v2", WORKFLOW)
-        self.assertIn("name: windows-binaries", WORKFLOW)
+        self.assertIn("name: download signed windows binary", WORKFLOW)
         self.assertIn("if-no-files-found: error", WORKFLOW)
-        self.assertIn("path: winbuild", WORKFLOW)
+        self.assertIn("mkdir -p winbuild", WORKFLOW)
 
     def test_original_macos_configuration_resources_and_secrets(self):
         project = (ROOT / source.PROJECT).read_text()
